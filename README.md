@@ -48,6 +48,18 @@ npm run start --workspace=@spd/server
 npm run preview --workspace=@spd/client
 ```
 
+### Deploy Online (Single URL: Frontend + WebSocket Server)
+
+In production (`NODE_ENV=production`), `server/dist/index.js` serves the built Vite frontend from `client/dist` alongside the Colyseus WebSocket endpoint on the same port, and the client automatically connects via `wss://` to the same host.
+
+- **Railway:** Connect `Roum-20/street-parkour-duel` in Railway; it detects [railway.json](railway.json) and [Dockerfile](Dockerfile) automatically and exposes a public `https://*.up.railway.app` URL.
+- **Render:** Create a **Blueprint** or **Web Service (Docker)** pointing at `Roum-20/street-parkour-duel`; it detects [render.yaml](render.yaml) and [Dockerfile](Dockerfile) automatically.
+- **Docker (self-host anywhere):**
+  ```bash
+  docker build -t street-parkour-duel .
+  docker run -p 2567:2567 street-parkour-duel
+  ```
+
 ### Custom Server URL
 
 Set `VITE_SERVER_URL` when running or building the client to point at a remote Colyseus server:

@@ -13,6 +13,7 @@
     "build:server": "npm run build --workspace=@spd/server",
     "build:client": "npm run build --workspace=@spd/client",
     "build": "npm run build:shared && npm run build:server && npm run build:client",
+    "start": "node server/dist/index.js",
     "dev:server": "npm run dev --workspace=@spd/server",
     "dev:client": "npm run dev --workspace=@spd/client",
     "dev": "npm run build:shared && concurrently -n shared,server,client -c cyan,yellow,green \"npm run dev --workspace=@spd/shared\" \"npm run dev --workspace=@spd/server\" \"npm run dev --workspace=@spd/client\"",

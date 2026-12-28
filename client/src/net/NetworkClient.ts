@@ -15,7 +15,13 @@ export function resolveServerUrl(): string {
   if (envUrl && envUrl.trim().length > 0) return envUrl.trim();
   const protocol = window.location.protocol === "https:" ? "wss" : "ws";
   const host = window.location.hostname || "localhost";
-  return `${protocol}://${host}:${DEFAULT_SERVER_PORT}`;
+  const isViteDev =
+    (host === "localhost" || host === "127.0.0.1") && window.location.port === "5173";
+  if (isViteDev) {
+    return `${protocol}://${host}:${DEFAULT_SERVER_PORT}`;
+  }
+  // Single-origin online deployment: connect WebSocket back to the serving host
+  return `${protocol}://${window.location.host}`;
 }
 
 export class NetworkClient {
