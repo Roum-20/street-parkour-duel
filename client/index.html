@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Street Parkour Duel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- World-space floating combat text layer -->
+      <div id="floating-layer" aria-hidden="true"></div>
+
+      <!-- Top HUD: Fighters, HP, Round Score & Timer -->
+      <header id="hud-top" class="hud hidden">
+        <div class="fighter-card p1">
+          <div class="fighter-meta">
+            <span id="p1-name" class="fighter-name">COBALT</span>
+            <span id="p1-tag" class="fighter-you hidden">YOU</span>
+            <div class="round-pips" id="p1-pips">
+              <span class="pip"></span>
+              <span class="pip"></span>
+            </div>
+          </div>
+          <div class="hp-track">
+            <div id="p1-hp-lag" class="hp-fill-lag"></div>
+            <div id="p1-hp-fill" class="hp-fill"></div>
+            <span id="p1-hp-text" class="hp-text">100</span>
+          </div>
+        </div>
+
+        <div class="match-clock">
+          <div id="round-label" class="round-label">ROUND 1</div>
+          <div id="round-timer" class="round-timer">60</div>
+        </div>
+
+        <div class="fighter-card p2">
+          <div class="fighter-meta">
+            <div class="round-pips" id="p2-pips">
+              <span class="pip"></span>
+              <span class="pip"></span>
+            </div>
+            <span id="p2-tag" class="fighter-you hidden">YOU</span>
+            <span id="p2-name" class="fighter-name">AMBER</span>
+          </div>
+          <div class="hp-track">
+            <div id="p2-hp-lag" class="hp-fill-lag"></div>
+            <div id="p2-hp-fill" class="hp-fill"></div>
+            <span id="p2-hp-text" class="hp-text">100</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Status Pills -->
+      <div id="status-pills" class="status-pills hidden">
+        <div id="pill-speed" class="status-pill speed hidden">VAULT BOOST +30%</div>
+        <div id="pill-kick" class="status-pill kick hidden">PRESS SPACE — WALL KICK!</div>
+        <div id="pill-stun" class="status-pill stun hidden">STUNNED</div>
+      </div>
+
+      <!-- Bottom HUD: Ability Dock -->
+      <footer id="hud-bottom" class="hud hidden">
+        <div class="passive-slot" id="slot-passive">
+          <div class="slot-kicker">PASSIVE</div>
+          <div class="slot-title">WALL-KICK</div>
+          <div id="passive-state" class="passive-state">READY</div>
+        </div>
+
+        <div class="ability-bar">
+          <div class="ability-slot" id="slot-melee">
+            <span class="keybind">LMB</span>
+            <div class="ability-name">STRAP SWING</div>
+            <div class="combo-dots" id="combo-dots">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot finisher"></span>
+            </div>
+            <div class="cd-overlay hidden" id="cd-melee"></div>
+          </div>
+
+          <div class="ability-slot" id="slot-dash">
+            <span class="keybind">SPACE</span>
+            <div class="ability-name" id="dash-label">VAULT DASH</div>
+            <div class="ability-sub">5m · VAULT</div>
+            <div class="cd-overlay hidden" id="cd-dash"></div>
+          </div>
+
+          <div class="ability-slot" id="slot-parcel">
+            <span class="keybind">E</span>
+            <div class="ability-name">PARCEL SLING</div>
+            <div class="ability-sub">SHOVE · SLAM</div>
+            <div class="cd-overlay hidden" id="cd-parcel"></div>
+          </div>
+
+          <div class="ability-slot ult" id="slot-ult">
+            <span class="keybind">R</span>
+            <div class="ability-name">RUSH HOUR</div>
+            <div class="ult-bar-track">
+              <div id="ult-bar-fill" class="ult-bar-fill"></div>
+            </div>
+            <div id="ult-text" class="ability-sub">0%</div>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Compact Controls Hint -->
+      <aside id="controls-hint" class="controls-hint hidden">
+        <span><b>WASD</b> Move</span>
+        <span><b>Mouse</b> Aim</span>
+        <span><b>LMB</b> Swing</span>
+        <span><b>Space/Shift</b> Dash</span>
+        <span><b>E</b> Parcel</span>
+        <span><b>R</b> Grapple</span>
+      </aside>
+
+      <!-- Fullscreen Overlay: Title / Join -->
+      <div id="overlay-join" class="overlay">
+        <div class="modal-card join-card">
+          <div class="brand-kicker">1V1 ROOFTOP ABILITY BRAWLER</div>
+          <h1 class="brand-title">STREET PARKOUR<br /><span>DUEL</span></h1>
+          <p class="brand-desc">
+            Vault over rooftop crates, sling rivals into concrete pillars for wall-slam stuns, and
+            claim the edge in a best-of-3 rooftop duel.
+          </p>
+          <div class="join-row">
+            <input
+              id="player-name-input"
+              type="text"
+              maxlength="16"
+              placeholder="Callsign (e.g. Strider)"
+              autocomplete="off"
+            />
+            <button id="join-btn" class="primary-btn">FIND DUEL</button>
+          </div>
+          <div id="join-error" class="join-error hidden"></div>
+          <div class="server-pill" id="server-url-label">Server: ws://localhost:2567</div>
+        </div>
+      </div>
+
+      <!-- Waiting Overlay -->
+      <div id="overlay-waiting" class="overlay hidden">
+        <div class="modal-card compact-card">
+          <div class="spinner"></div>
+          <h2>WAITING FOR RIVAL</h2>
+          <p>Open a second browser tab or share this URL to start the 1v1 duel.</p>
+          <div class="room-code" id="room-id-label">Room: —</div>
+        </div>
+      </div>
+
+      <!-- Center Banner: Countdown / Round Over -->
+      <div id="banner" class="center-banner hidden">
+        <div id="banner-sub" class="banner-sub">ROUND 1</div>
+        <div id="banner-main" class="banner-main">3</div>
+      </div>
+
+      <!-- Match Over Overlay -->
+      <div id="overlay-match-over" class="overlay hidden">
+        <div class="modal-card compact-card">
+          <div id="match-result-kicker" class="brand-kicker">BEST OF 3 COMPLETE</div>
+          <h2 id="match-result-title" class="match-title">VICTORY</h2>
+          <div id="match-scoreline" class="scoreline">2 — 0</div>
+          <p id="match-rematch-status" class="rematch-note">Ready for another rooftop run?</p>
+          <button id="rematch-btn" class="primary-btn">REMATCH</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
